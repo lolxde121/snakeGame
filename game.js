@@ -15,8 +15,8 @@
 
 
     const snake = {
-        x: Math.floor(logicRange / 2) * logicScale, // centrar la posicion inical de la serpiente
-        y: Math.floor(logicRange / 2) * logicScale,
+        x:  Math.floor(Math.random() * logicRange) * logicScale, // centrar la posicion inical de la serpiente
+        y:  Math.floor(Math.random() * logicRange) * logicScale,
         width:20,
         height:20,
         dx:0, //velocidad inicial
@@ -118,12 +118,20 @@
         
        
            if(isUp && cabezaX === apple.x && cabezaY === apple.y){ // verifica la direccion de la serpiente para poner una cola mas 
+                apple.x =  Math.floor(Math.random() * logicRange) * logicScale;
+                apple.y =  Math.floor(Math.random() * logicRange) * logicScale;
                 snakeBodie.unshift([snakeBodie[0][0], snakeBodie[0][1] + snake.height]);
            }else if(isDown && cabezaX === apple.x && cabezaY === apple.y){
+                apple.x =  Math.floor(Math.random() * logicRange) * logicScale;
+                apple.y =  Math.floor(Math.random() * logicRange) * logicScale;
                 snakeBodie.unshift([snakeBodie[0][0], snakeBodie[0][1] - snake.height]);
            }else if(isRight && cabezaX === apple.x && cabezaY === apple.y){
+                apple.x =  Math.floor(Math.random() * logicRange) * logicScale;
+                apple.y =  Math.floor(Math.random() * logicRange) * logicScale;
                 snakeBodie.unshift([snakeBodie[0][0] - snake.width, snakeBodie[0][1]]);
            }else if(isLeft && cabezaX === apple.x && cabezaY === apple.y){
+                apple.x =  Math.floor(Math.random() * logicRange) * logicScale,
+                apple.y =  Math.floor(Math.random() * logicRange) * logicScale,
                 snakeBodie.unshift([snakeBodie[0][0] + snake.width, snakeBodie[0][1]])
            }
         
