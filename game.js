@@ -10,30 +10,34 @@
     let isRight = false;
     let isLeft = false;
 
+    let ultimoTiempoRenderizado = 0;
+    let velocidadJuego = 150;
+
+
     const snake = {
         x: Math.floor(logicRange / 2) * logicScale, // centrar la posicion inical de la serpiente
         y: Math.floor(logicRange / 2) * logicScale,
-        width:25,
-        height:28,
+        width:20,
+        height:20,
         dx:0, //velocidad inicial
-        dy:4 // valor de cuadriculas iniciales
+        dy:20 // valor de cuadriculas iniciales
     }
 
     let snakeBodie = [[snake.x, snake.y + snake.height ],[snake.x, snake.y]] // cuerpo inical de la serpiente
 
     const apple = {
-        x: Math.floor(Math.random() * logicRange * logicScale),
-        y: Math.floor(Math.random() * logicRange * logicScale),
-        width:18,
-        height:18
+        x: Math.floor(Math.random() * logicRange) * logicScale,
+        y: Math.floor(Math.random() * logicRange) * logicScale,
+        width:20,
+        height:20
     }
 
-    document.addEventListener('keyup', (e) => {
+    document.addEventListener('keyup', (e) => { // presionar teclas mover direcion de serpiente
             switch(e.key){
                 case 'ArrowUp':
-                    if(!isUp && snake.dx !== 0 && (isLeft || isRight)){
+                    if(!isUp && snake.dx !== 0 && (isLeft || isRight)){ // validacion para orientar la direccion de la serpiente
                     snake.dx = 0;
-                    snake.dy = 4 
+                    snake.dy = 20 
                     isUp = true;   
                     isDown = false;
                     isLeft = false;
@@ -43,7 +47,7 @@
                 case 'ArrowDown': 
                     if(!isDown && snake.dx !== 0 && (isLeft || isRight)){
                         snake.dx = 0; 
-                        snake.dy = 4;
+                        snake.dy = 20;
                         snake.dy *= -1;
                         isDown = true;
                         isUp = false;
@@ -54,14 +58,17 @@
                 case 'ArrowLeft':
                     if(!isRight && snake.dy !== 0 && (isDown || isUp)){
                         snake.dy = 0; 
-                        snake.dx = 4;
+                        snake.dx = 20;
                         isLeft = true;
+                        isDown = false;
+                        isRight = false;
+                        isUp = false;
                     }
                 break;
                 case 'ArrowRight': 
                     if(!isRight && snake.dy !== 0 && (isDown || isUp)){
                         snake.dy = 0;
-                        snake.dx  = 4;
+                        snake.dx  = 20;
                         snake.dx *= -1;
                         isRight = true;
                         isDown = false;
@@ -78,14 +85,14 @@
 
     function draw(){
         ctx.clearRect(0,0,canvas.width, canvas.height)
-    
-        ctx.fillRect(apple.x, apple.y, apple.width, apple.height);  // dibujar manzana aleatoriamente
+        showApple();
         moveSnake();
+        verificarColision();    
 
     }
 
     function moveSnake(){
-        let nuevaX = snakeBodie[snakeBodie.length - 1][0] - snake.dx;  ; // movimiento inical de la
+        let nuevaX = snakeBodie[snakeBodie.length - 1][0] - snake.dx; // movimiento inical de la serpiente
         let nuevaY = snakeBodie[snakeBodie.length - 1][1] - snake.dy;   
         for(let  i = snakeBodie.length - 1; i >= 0; i--){
             ctx.fillRect(snakeBodie[i][0], snakeBodie[i][1], snake.width, snake.height) // dibuja toda la serpiente 
@@ -96,15 +103,75 @@
 
     }
 
-
-
-    function update(){
-        draw();
-        requestAnimationFrame(update)
+    function verificarColision(){
+        let cabezaX = snakeBodie[snakeBodie.length - 1][0];
+        let cabezaY = snakeBodie[snakeBodie.length - 1][1];
+        // mensaje de game over si choca con la pared
+        if(snakeBodie[snakeBodie.length - 1][0] > canvas.width || 
+            snakeBodie[snakeBodie.length - 1][0] < 0 ||
+            snakeBodie[snakeBodie.length - 1][1] > canvas.height || 
+            snakeBodie[snakeBodie.length - 1][1] < 0){
+                showGameOverMessage();
+        }
         
+
+        
+       
+           if(isUp && cabezaX === apple.x && cabezaY === apple.y){ // verifica la direccion de la serpiente para poner una cola mas 
+                snakeBodie.unshift([snakeBodie[0][0], snakeBodie[0][1] + snake.height]);
+           }else if(isDown && cabezaX === apple.x && cabezaY === apple.y){
+                snakeBodie.unshift([snakeBodie[0][0], snakeBodie[0][1] - snake.height]);
+           }else if(isRight && cabezaX === apple.x && cabezaY === apple.y){
+                snakeBodie.unshift([snakeBodie[0][0] - snake.width, snakeBodie[0][1]]);
+           }else if(isLeft && cabezaX === apple.x && cabezaY === apple.y){
+                snakeBodie.unshift([snakeBodie[0][0] + snake.width, snakeBodie[0][1]])
+           }
+        
+            
+
+
+        
+
+
+
+
+
     }
 
+    function showApple(){
+        ctx.fillRect(apple.x, apple.y, apple.width, apple.height);  // dibujar manzana aleatoriamente
+ 
+
+    }
+
+    function showGameOverMessage(){
+        ctx.font = '40px Arial'; // Tamaño y familia de fuente
+        ctx.fillStyle = 'black';  // Color de relleno
+        ctx.textAlign = 'center';
+
+        ctx.fillText('GAME OVER', canvas.width/2, canvas.height / 2);        
+    }
+
+
+
+    function update(tiempoActual){ // mrda ayudada por la ia basicamente hace que en un momento pinte un paso de la serpiente para que requestAnimationFrame no lo minte miles de veces por segundo
+        requestAnimationFrame(update);
+
+        let deltaTime = tiempoActual - ultimoTiempoRenderizado;
+        if(deltaTime < velocidadJuego){
+            return;
+        }
+
+        ultimoTiempoRenderizado = tiempoActual
+
+
+        draw();
+        
+    }
+    requestAnimationFrame(update)
+
+
+
     update();
-    checkColisions();
 
 
