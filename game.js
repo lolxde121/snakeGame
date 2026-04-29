@@ -13,6 +13,8 @@
     let ultimoTiempoRenderizado = 0;
     let velocidadJuego = 150;
 
+    let points = 0;
+
 
     const snake = {
         x:  Math.floor(Math.random() * logicRange) * logicScale, // centrar la posicion inical de la serpiente
@@ -86,6 +88,7 @@
     function draw(){
         ctx.clearRect(0,0,canvas.width, canvas.height)
         showApple();
+        showPoints();
         moveSnake();
         verificarColision();    
 
@@ -117,22 +120,33 @@
 
         
        
-           if(isUp && cabezaX === apple.x && cabezaY === apple.y){ // verifica la direccion de la serpiente para poner una cola mas 
+           if(isUp && cabezaX === apple.x && cabezaY === apple.y){ // verifica la serpiente come la manzana para poner una cola mas 
+                points++
                 apple.x =  Math.floor(Math.random() * logicRange) * logicScale;
                 apple.y =  Math.floor(Math.random() * logicRange) * logicScale;
                 snakeBodie.unshift([snakeBodie[0][0], snakeBodie[0][1] + snake.height]);
            }else if(isDown && cabezaX === apple.x && cabezaY === apple.y){
+                points++
                 apple.x =  Math.floor(Math.random() * logicRange) * logicScale;
                 apple.y =  Math.floor(Math.random() * logicRange) * logicScale;
                 snakeBodie.unshift([snakeBodie[0][0], snakeBodie[0][1] - snake.height]);
            }else if(isRight && cabezaX === apple.x && cabezaY === apple.y){
+                points++
                 apple.x =  Math.floor(Math.random() * logicRange) * logicScale;
                 apple.y =  Math.floor(Math.random() * logicRange) * logicScale;
                 snakeBodie.unshift([snakeBodie[0][0] - snake.width, snakeBodie[0][1]]);
            }else if(isLeft && cabezaX === apple.x && cabezaY === apple.y){
+                points++
                 apple.x =  Math.floor(Math.random() * logicRange) * logicScale,
                 apple.y =  Math.floor(Math.random() * logicRange) * logicScale,
                 snakeBodie.unshift([snakeBodie[0][0] + snake.width, snakeBodie[0][1]])
+           }
+
+
+           for(let i = 0; i < snakeBodie.length - 1; i++){ // si choca consigo mismo 
+            if(cabezaX === snakeBodie[i][0] && cabezaY === snakeBodie[i][1]){
+                showGameOverMessage();
+            } 
            }
         
             
@@ -160,6 +174,13 @@
         ctx.fillText('GAME OVER', canvas.width/2, canvas.height / 2);        
     }
 
+    function showPoints(){
+        ctx.font = '40px Arial'; // Tamaño y familia de fuente
+        ctx.fillStyle = 'black';  // Color de relleno
+        ctx.textAlign = 'center';
+
+        ctx.fillText(points.toString(), canvas.width/2 - 100, 40); 
+    }
 
 
     function update(tiempoActual){ // mrda ayudada por la ia basicamente hace que en un momento pinte un paso de la serpiente para que requestAnimationFrame no lo minte miles de veces por segundo
