@@ -1,6 +1,12 @@
     const canvas = document.getElementById("canvasId");
     const ctx = canvas.getContext("2d");
 
+    const botonJugar = document.createElement("button");
+    botonJugar.innerHTML = "Jugar de Nuevo";
+    botonJugar.onclick = function (){ gameAgain()};
+
+    
+
 
     const logicRange = (canvas.width / 30) - 1; // escala de el tablero 600*600 ==> 30*30 o de 0 a 19
     const logicScale = 20; // escala a multiplicar el logicRange 
@@ -17,8 +23,8 @@
 
 
     const snake = {
-        x:  Math.floor(Math.random() * logicRange) * logicScale, // centrar la posicion inical de la serpiente
-        y:  Math.floor(Math.random() * logicRange) * logicScale,
+        x:  canvas.width / 2, // centrar la posicion inical de la serpiente
+        y:  canvas.height / 2,
         width:20,
         height:20,
         dx:0, //velocidad inicial
@@ -87,6 +93,8 @@
 
     function draw(){
         ctx.clearRect(0,0,canvas.width, canvas.height)
+        ctx.lineWidth = 5
+        ctx.strokeRect(0,0,canvas.width,canvas.height) // borde de la pantalla
         showApple();
         showPoints();
         moveSnake();
@@ -95,7 +103,7 @@
     }
 
     function moveSnake(){
-        let nuevaX = snakeBodie[snakeBodie.length - 1][0] - snake.dx; // movimiento inical de la serpiente
+        let nuevaX = snakeBodie[snakeBodie.length - 1][0] - snake.dx; // movimiento inicial de la serpiente
         let nuevaY = snakeBodie[snakeBodie.length - 1][1] - snake.dy;   
         for(let  i = snakeBodie.length - 1; i >= 0; i--){
             ctx.fillRect(snakeBodie[i][0], snakeBodie[i][1], snake.width, snake.height) // dibuja toda la serpiente 
@@ -109,12 +117,16 @@
     function verificarColision(){
         let cabezaX = snakeBodie[snakeBodie.length - 1][0];
         let cabezaY = snakeBodie[snakeBodie.length - 1][1];
+
+
         // mensaje de game over si choca con la pared
         if(snakeBodie[snakeBodie.length - 1][0] > canvas.width || 
             snakeBodie[snakeBodie.length - 1][0] < 0 ||
             snakeBodie[snakeBodie.length - 1][1] > canvas.height || 
             snakeBodie[snakeBodie.length - 1][1] < 0){
+                ctx.clearRect(0,0,canvas.width, canvas.height)   // borrar para mostrar el mensaje de error
                 showGameOverMessage();
+                document.getElementById("contenedor").appendChild(botonJugar)
         }
         
 
@@ -182,8 +194,16 @@
         ctx.fillText(points.toString(), canvas.width/2 - 100, 40); 
     }
 
+    function gameAgain(){ // funcion para indicar jugar otra vez
+        snake.x = canvas.width / 2;
+        snake.y = canvas.height / 2;
+        snakeBodie = [[snake.x, snake.y + snake.height ],[snake.x, snake.y]]
+        points = 0;
+        
+    }
 
-    function update(tiempoActual){ // mrda ayudada por la ia basicamente hace que en un momento pinte un paso de la serpiente para que requestAnimationFrame no lo minte miles de veces por segundo
+
+    function update(tiempoActual){ // mrda ayudada por la ia basicamente hace que en un momento pinte un paso de la serpiente para que requestAnimationFrame no lo pinte miles de veces por segundo
         requestAnimationFrame(update);
 
         let deltaTime = tiempoActual - ultimoTiempoRenderizado;
